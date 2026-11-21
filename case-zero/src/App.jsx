@@ -56,7 +56,7 @@ function App() {
                 </header>
 
                 <section className="welcome">
-                    <p className="eyebrow">THURSDAY, 12 NOVEMBER 2026</p>
+                    <p className="eyebrow">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).toUpperCase()}</p>
                     <h1>The truth is<br/><span>buried somewhere.</span></h1>
                     <p className="subtitle">
                         Every detail matters. Every suspect has a story.
