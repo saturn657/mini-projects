@@ -22,12 +22,22 @@ button.addEventListener("click",generatePalette);
 
 cards.forEach(card=>{
     card.addEventListener("click",async()=>{
-        const color=card.querySelector("span").textContent;
-        await navigator.clipboard.writeText(color);
-        card.querySelector("span").textContent="Copied!";
+        const label=card.querySelector("span");
+        const color=label.textContent;
+
+        try{
+            if(!navigator.clipboard?.writeText){
+                throw new Error("Clipboard unavailable");
+            }
+
+            await navigator.clipboard.writeText(color);
+            label.textContent="Copied!";
+        }catch(error){
+            label.textContent="Copy failed";
+        }
 
         setTimeout(()=>{
-            card.querySelector("span").textContent=color;
-        },800);
+            label.textContent=color;
+        },1200);
     });
 });
