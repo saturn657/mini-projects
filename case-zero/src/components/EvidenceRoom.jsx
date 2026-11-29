@@ -1,4 +1,8 @@
+import { useState } from "react";
+
 function EvidenceRoom({ onBack }) {
+    const [reviewedIds, setReviewedIds] = useState([]);
+
     const evidence = [
         {
             id: "E-01",
@@ -18,7 +22,15 @@ function EvidenceRoom({ onBack }) {
             detail: "A blurred figure near platform three.",
             type: "PHOTOGRAPH"
         }
-    ]
+    ];
+
+    function toggleReviewed(id) {
+        setReviewedIds((currentIds) =>
+            currentIds.includes(id)
+                ? currentIds.filter((itemId) => itemId !== id)
+                : [...currentIds, id]
+        );
+    }
 
     return (
         <div className="case-page">
@@ -35,20 +47,44 @@ function EvidenceRoom({ onBack }) {
                 <p>Every object may hold an answer.</p>
             </div>
 
-            <h2 className="evidence-count">3 Pieces of Evidence</h2>
+            <h2 className="evidence-count" aria-live="polite">
+                {evidence.length} Pieces of Evidence · {reviewedIds.length} Reviewed
+            </h2>
 
             <div className="evidence-grid">
-                {evidence.map(item => (
-                    <article className="evidence-card" key={item.id}>
-                        <span className="evidence-id">{item.id}</span>
-                        <h3>{item.name}</h3>
-                        <p>{item.detail}</p>
-                        <small>{item.type}</small>
-                    </article>
-                ))}
+                {evidence.map(item => {
+                    const isReviewed = reviewedIds.includes(item.id);
+
+                    return (
+                        <article className="evidence-card" key={item.id}>
+                            <span className="evidence-id">{item.id}</span>
+                            <h3>{item.name}</h3>
+                            <p>{item.detail}</p>
+                            <small>{item.type}</small>
+                            <button
+                                type="button"
+                                aria-pressed={isReviewed}
+                                onClick={() => toggleReviewed(item.id)}
+                                style={{
+                                    marginTop: "18px",
+                                    padding: "9px 12px",
+                                    border: "1px solid #8d3940",
+                                    borderRadius: "4px",
+                                    background: isReviewed ? "#26362d" : "#291a1c",
+                                    color: isReviewed ? "#a8d0b5" : "#e9c9c9",
+                                    fontSize: "10px",
+                                    letterSpacing: "1px",
+                                    cursor: "pointer"
+                                }}
+                            >
+                                {isReviewed ? "✓ REVIEWED" : "MARK AS REVIEWED"}
+                            </button>
+                        </article>
+                    );
+                })}
             </div>
         </div>
-    )
+    );
 }
 
-export default EvidenceRoom
+export default EvidenceRoom;
