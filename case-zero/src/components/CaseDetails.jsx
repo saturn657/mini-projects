@@ -1,4 +1,23 @@
+import { useState } from "react";
+
 function CaseDetails({ onBack, onOpenEvidence }) {
+    const [completedObjectives, setCompletedObjectives] = useState([]);
+
+    const objectives = [
+        "Examine all available evidence",
+        "Interview the five suspects",
+        "Reconstruct the timeline",
+        "Identify the person responsible"
+    ];
+
+    function toggleObjective(index) {
+        setCompletedObjectives((current) =>
+            current.includes(index)
+                ? current.filter((item) => item !== index)
+                : [...current, index]
+        );
+    }
+
     return (
         <div className="case-page">
             <header className="case-page-header">
@@ -76,26 +95,32 @@ function CaseDetails({ onBack, onOpenEvidence }) {
             <section className="objectives">
                 <p className="eyebrow">YOUR OBJECTIVES</p>
                 <h2>Investigation Checklist</h2>
+                <p className="text-sm" style={{ color: "#918c87", marginBottom: "12px" }} aria-live="polite">
+                    {completedObjectives.length} of {objectives.length} objectives completed
+                </p>
 
-                <div className="objective">
-                    <span>01</span>
-                    <p>Examine all available evidence</p>
-                </div>
+                {objectives.map((objective, index) => {
+                    const isCompleted = completedObjectives.includes(index);
 
-                <div className="objective">
-                    <span>02</span>
-                    <p>Interview the five suspects</p>
-                </div>
-
-                <div className="objective">
-                    <span>03</span>
-                    <p>Reconstruct the timeline</p>
-                </div>
-
-                <div className="objective">
-                    <span>04</span>
-                    <p>Identify the person responsible</p>
-                </div>
+                    return (
+                        <label className="objective" key={objective} style={{ cursor: "pointer" }}>
+                            <input
+                                type="checkbox"
+                                checked={isCompleted}
+                                onChange={() => toggleObjective(index)}
+                                aria-label={objective}
+                                style={{ accentColor: "#a94b52", width: "16px", height: "16px" }}
+                            />
+                            <span>{String(index + 1).padStart(2, "0")}</span>
+                            <p style={{
+                                color: isCompleted ? "#77716c" : "#c2bab4",
+                                textDecoration: isCompleted ? "line-through" : "none"
+                            }}>
+                                {objective}
+                            </p>
+                        </label>
+                    );
+                })}
 
                 <button
                     type="button"
@@ -106,7 +131,7 @@ function CaseDetails({ onBack, onOpenEvidence }) {
                 </button>
             </section>
         </div>
-    )
+    );
 }
 
-export default CaseDetails
+export default CaseDetails;
