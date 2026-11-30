@@ -1,7 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function EvidenceRoom({ onBack }) {
-    const [reviewedIds, setReviewedIds] = useState([]);
+    const [reviewedIds, setReviewedIds] = useState(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem("case-zero-reviewed-evidence") || "[]");
+            return Array.isArray(saved)
+                ? saved.filter((id) => ["E-01", "E-02", "E-03"].includes(id))
+                : [];
+        } catch {
+            return [];
+        }
+    });
 
     const evidence = [
         {
@@ -23,6 +32,10 @@ function EvidenceRoom({ onBack }) {
             type: "PHOTOGRAPH"
         }
     ];
+
+    useEffect(() => {
+        localStorage.setItem("case-zero-reviewed-evidence", JSON.stringify(reviewedIds));
+    }, [reviewedIds]);
 
     function toggleReviewed(id) {
         setReviewedIds((currentIds) =>

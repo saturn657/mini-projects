@@ -1,7 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function CaseDetails({ onBack, onOpenEvidence }) {
-    const [completedObjectives, setCompletedObjectives] = useState([]);
+    const [completedObjectives, setCompletedObjectives] = useState(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem("case-zero-objectives") || "[]");
+            return Array.isArray(saved)
+                ? saved.filter((index) => Number.isInteger(index) && index >= 0 && index < 4)
+                : [];
+        } catch {
+            return [];
+        }
+    });
+
+    useEffect(() => {
+        localStorage.setItem("case-zero-objectives", JSON.stringify(completedObjectives));
+    }, [completedObjectives]);
 
     const objectives = [
         "Examine all available evidence",
