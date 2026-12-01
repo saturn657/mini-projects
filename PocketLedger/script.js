@@ -1,0 +1,203 @@
+const STORAGE_KEY = "pocketledger-transactions-v1";
+const categories = {
+  Food: "🥑", Transport: "🚲", Shopping: "🛍️", Bills: "🧾",
+  Health: "🌿", Education: "📚", Entertainment: "🎧", Salary: "💼", Other: "✦"
+};
+const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+const form = document.getElementById("transactionForm");
+const titleInput = document.getElementById("titleInput");
+const amountInput = document.getElementById("amountInput");
+const dateInput = document.getElementById("dateInput");
+const categoryInput = document.getElementById("categoryInput");
+const list = document.getElementById("transactionList");
+const searchInput = document.getElementById("searchInput");
+const typeFilter = document.getElementById("typeFilter");
+const categoryFilter = document.getElementById("categoryFilter");
+const formMessage = document.getElementById("formMessage");
+let transactions = loadTransactions();
+
+function loadTransactions() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(item =>
+      item && typeof item.id === "string" &&
+      typeof item.title === "string" && item.title.trim() &&
+      Number.isFinite(item.amount) && item.amount > 0 &&
+      ["income", "expense"].includes(item.type) &&
+      Object.hasOwn(categories, item.category) &&
+      typeof item.date === "string" && !Number.isNaN(Date.parse(item.date))
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveTransactions() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    return true;
+  } catch {
+    formMessage.textContent = "Could not save. Your browser storage may be full.";
+    return false;
+  }
+}
+
+function selectedType() {
+  return form.querySelector('input[name="type"]:checked').value;
+}
+
+function updateTypeStyle() {
+  const type = selectedType();
+  document.getElementById("expenseOption").classList.toggle("selected", type === "expense");
+  document.getElementById("incomeOption").classList.toggle("selected", type === "income");
+  categoryInput.value = type === "income" ? "Salary" : "Food";
+}
+
+form.querySelectorAll('input[name="type"]').forEach(input => {
+  input.addEventListener("change", updateTypeStyle);
+});
+
+function renderSummary() {
+  const income = transactions.filter(item => item.type === "income").reduce((sum, item) => sum + item.amount, 0);
+  const expenses = transactions.filter(item => item.type === "expense").reduce((sum, item) => sum + item.amount, 0);
+  document.getElementById("balanceValue").textContent = money.format(income - expenses);
+  document.getElementById("incomeValue").textContent = money.format(income);
+  document.getElementById("expenseValue").textContent = money.format(expenses);
+  document.getElementById("transactionCount").textContent = `${transactions.length} ${transactions.length === 1 ? "entry" : "entries"}`;
+}
+
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function renderTransactions() {
+  const query = searchInput.value.trim().toLowerCase();
+  const type = typeFilter.value;
+  const category = categoryFilter.value;
+  const visible = transactions
+    .filter(item => (type === "all" || item.type === type))
+    .filter(item => (category === "all" || item.category === category))
+    .filter(item => !query || item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+  list.replaceChildren();
+  if (visible.length === 0) {
+    const empty = makeElement("div", "empty-state");
+    empty.append(
+      makeElement("span", "", transactions.length ? "⌕" : "✦"),
+      makeElement("strong", "", transactions.length ? "No matching transactions" : "Your ledger is looking fresh"),
+      makeElement("p", "", transactions.length ? "Try changing your search or filters." : "Add your first entry to see it appear here.")
+    );
+    list.append(empty);
+  } else {
+    visible.forEach(item => {
+      const row = makeElement("article", "transaction-row");
+      const main = makeElement("div", "transaction-main");
+      main.append(
+        makeElement("span", "category-icon", categories[item.category]),
+      );
+      const details = makeElement("div");
+      details.append(
+        makeElement("p", "transaction-title", item.title),
+        makeElement("p", "transaction-meta", `${item.category} · ${new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`)
+      );
+      main.append(details);
+      const amount = makeElement("span", `transaction-amount ${item.type}`, `${item.type === "income" ? "+" : "−"}${money.format(item.amount)}`);
+      const remove = makeElement("button", "delete-button", "×");
+      remove.type = "button";
+      remove.setAttribute("aria-label", `Delete ${item.title}`);
+      remove.title = "Delete transaction";
+      remove.addEventListener("click", () => deleteTransaction(item.id));
+      row.append(main, amount, remove);
+      list.append(row);
+    });
+  }
+  document.getElementById("listFooter").textContent = visible.length ? `Showing ${visible.length} of ${transactions.length} transactions` : "";
+}
+
+function refresh() {
+  renderSummary();
+  renderTransactions();
+}
+
+function deleteTransaction(id) {
+  const existing = transactions.find(item => item.id === id);
+  if (!existing || !window.confirm(`Delete "${existing.title}" from your ledger?`)) return;
+  transactions = transactions.filter(item => item.id !== id);
+  saveTransactions();
+  refresh();
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  formMessage.textContent = "";
+  if (!form.reportValidity()) return;
+  const amount = Number(amountInput.value);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    formMessage.textContent = "Enter an amount greater than zero.";
+    amountInput.focus();
+    return;
+  }
+  const transaction = {
+    id: globalThis.crypto?.randomUUID?.() || `entry-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    title: titleInput.value.trim(),
+    amount: Math.round(amount * 100) / 100,
+    type: selectedType(),
+    category: categoryInput.value,
+    date: dateInput.value,
+    createdAt: Date.now()
+  };
+  if (!transaction.title) {
+    formMessage.textContent = "Add a short description first.";
+    titleInput.focus();
+    return;
+  }
+  transactions.push(transaction);
+  if (!saveTransactions()) {
+    transactions.pop();
+    return;
+  }
+  form.reset();
+  dateInput.value = new Date().toISOString().slice(0, 10);
+  updateTypeStyle();
+  formMessage.style.color = "#4d8b5c";
+  formMessage.textContent = "Transaction added successfully.";
+  refresh();
+  titleInput.focus();
+});
+
+[searchInput, typeFilter, categoryFilter].forEach(control => {
+  control.addEventListener("input", renderTransactions);
+  control.addEventListener("change", renderTransactions);
+});
+
+document.getElementById("exportButton").addEventListener("click", () => {
+  if (!transactions.length) {
+    formMessage.style.color = "#b45f4e";
+    formMessage.textContent = "Add a transaction before exporting your ledger.";
+    return;
+  }
+  const rows = [
+    ["Description", "Type", "Category", "Date", "Amount (INR)"],
+    ...transactions.map(item => [item.title, item.type, item.category, item.date, item.amount.toFixed(2)])
+  ];
+  const csv = rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "pocketledger-transactions.csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }).toUpperCase();
+dateInput.value = new Date().toISOString().slice(0, 10);
+updateTypeStyle();
+refresh();
