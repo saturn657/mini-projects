@@ -15,6 +15,8 @@ const typeFilter = document.getElementById("typeFilter");
 const categoryFilter = document.getElementById("categoryFilter");
 const formMessage = document.getElementById("formMessage");
 let transactions = loadTransactions();
+const BUDGET_KEY = "pocketledger-monthly-budget-v1";
+let monthlyBudget = loadBudget();
 
 function loadTransactions() {
   try {
@@ -56,6 +58,43 @@ function updateTypeStyle() {
 
 form.querySelectorAll('input[name="type"]').forEach(input => {
   input.addEventListener("change", updateTypeStyle);
+});
+
+
+function loadBudget() {
+  try {
+    const value = Number(localStorage.getItem(BUDGET_KEY));
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch { return 0; }
+}
+
+function renderBudget() {
+  const month = new Date().toISOString().slice(0, 7);
+  const spent = transactions.filter(item => item.type === "expense" && item.date.slice(0, 7) === month).reduce((sum, item) => sum + item.amount, 0);
+  const used = monthlyBudget ? Math.min((spent / monthlyBudget) * 100, 100) : 0;
+  const remaining = monthlyBudget - spent;
+  document.getElementById("budgetInput").value = monthlyBudget || "";
+  document.getElementById("budgetSpent").textContent = money.format(spent) + " spent this month";
+  document.getElementById("budgetRemaining").textContent = monthlyBudget ? (remaining >= 0 ? money.format(remaining) + " left" : money.format(Math.abs(remaining)) + " over budget") : "Set a budget to get started";
+  document.getElementById("budgetCaption").textContent = monthlyBudget ? money.format(monthlyBudget) + " monthly limit" : "Set a monthly limit and keep spending in view.";
+  document.getElementById("budgetProgressFill").style.width = used + "%";
+  document.getElementById("budgetProgress").setAttribute("aria-valuenow", String(Math.round(used)));
+  document.getElementById("budgetProgress").classList.toggle("over-budget", monthlyBudget > 0 && spent > monthlyBudget);
+}
+
+document.getElementById("saveBudgetButton").addEventListener("click", () => {
+  const value = Number(document.getElementById("budgetInput").value);
+  const message = document.getElementById("budgetMessage");
+  if (!Number.isFinite(value) || value <= 0 || value > 100000000) {
+    message.textContent = "Enter a monthly budget between ₹1 and ₹10 crore.";
+    return;
+  }
+  try {
+    monthlyBudget = Math.round(value * 100) / 100;
+    localStorage.setItem(BUDGET_KEY, String(monthlyBudget));
+    message.textContent = "Monthly budget saved.";
+    renderBudget();
+  } catch { message.textContent = "Could not save your budget. Check browser storage."; }
 });
 
 function renderSummary() {
@@ -121,6 +160,7 @@ function renderTransactions() {
 
 function refresh() {
   renderSummary();
+  renderBudget();
   renderTransactions();
 }
 
