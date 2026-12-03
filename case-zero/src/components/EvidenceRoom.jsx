@@ -12,6 +12,20 @@ function EvidenceRoom({ onBack }) {
         }
     });
 
+    const [evidenceNotes, setEvidenceNotes] = useState(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem("case-zero-evidence-notes") || "{}");
+            if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+            return Object.fromEntries(
+                Object.entries(saved).filter(([id, note]) =>
+                    ["E-01", "E-02", "E-03"].includes(id) && typeof note === "string"
+                )
+            );
+        } catch {
+            return {};
+        }
+    });
+
     const evidence = [
         {
             id: "E-01",
@@ -36,6 +50,18 @@ function EvidenceRoom({ onBack }) {
     useEffect(() => {
         localStorage.setItem("case-zero-reviewed-evidence", JSON.stringify(reviewedIds));
     }, [reviewedIds]);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem("case-zero-evidence-notes", JSON.stringify(evidenceNotes));
+        } catch {
+            // Keep the current session usable if browser storage is unavailable.
+        }
+    }, [evidenceNotes]);
+
+    function updateNote(id, value) {
+        setEvidenceNotes((currentNotes) => ({ ...currentNotes, [id]: value.slice(0, 500) }));
+    }
 
     function toggleReviewed(id) {
         setReviewedIds((currentIds) =>
@@ -74,6 +100,16 @@ function EvidenceRoom({ onBack }) {
                             <h3>{item.name}</h3>
                             <p>{item.detail}</p>
                             <small>{item.type}</small>
+                            <label className="evidence-note-label" htmlFor={`note-${item.id}`}>INVESTIGATION NOTES</label>
+                            <textarea
+                                id={`note-${item.id}`}
+                                className="evidence-note"
+                                value={evidenceNotes[item.id] || ""}
+                                onChange={(event) => updateNote(item.id, event.target.value)}
+                                maxLength={500}
+                                placeholder="Record a detail, question, or connection..."
+                            />
+                            <small className="evidence-note-count">{(evidenceNotes[item.id] || "").length}/500 characters · Saved on this device</small>
                             <button
                                 type="button"
                                 aria-pressed={isReviewed}

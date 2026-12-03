@@ -596,3 +596,9 @@ footer span{
     outline:2px solid #d77979;
     outline-offset:3px;
 }
+
+.evidence-note-label{margin-top:18px;margin-bottom:7px;color:#a45a5f;font-size:9px;font-weight:700;letter-spacing:1.5px}
+.evidence-note{width:100%;min-height:88px;resize:vertical;padding:11px;border:1px solid #302929;border-radius:5px;background:#121111;color:#d7cec7;font:inherit;font-size:11px;line-height:1.6;outline:none}
+.evidence-note::placeholder{color:#716b66}
+.evidence-note:focus{border-color:#a94b52;box-shadow:0 0 0 2px #a94b5226}
+.evidence-note-count{margin-top:6px!important;padding-top:0!important;color:#77716c!important;font-size:8px!important;letter-spacing:.3px!important}
