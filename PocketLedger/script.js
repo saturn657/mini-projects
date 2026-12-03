@@ -106,6 +106,40 @@ function renderSummary() {
   document.getElementById("transactionCount").textContent = `${transactions.length} ${transactions.length === 1 ? "entry" : "entries"}`;
 }
 
+function renderCategoryBreakdown() {
+  const month = new Date().toISOString().slice(0, 7);
+  const monthLabel = new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  const totals = transactions
+    .filter(item => item.type === "expense" && item.date.slice(0, 7) === month)
+    .reduce((groups, item) => {
+      groups[item.category] = (groups[item.category] || 0) + item.amount;
+      return groups;
+    }, {});
+  const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  const total = entries.reduce((sum, entry) => sum + entry[1], 0);
+  const container = document.getElementById("categoryBreakdown");
+  document.getElementById("categoryMonth").textContent = monthLabel;
+  container.replaceChildren();
+  if (!entries.length) {
+    container.append(makeElement("p", "category-empty", "Add an expense this month to see your spending breakdown."));
+    return;
+  }
+  entries.forEach(([category, amount]) => {
+    const row = makeElement("div", "category-row");
+    const top = makeElement("div", "category-row-top");
+    top.append(makeElement("span", "category-name", categories[category] + "  " + category));
+    top.append(makeElement("strong", "category-total", money.format(amount)));
+    const track = makeElement("div", "category-track");
+    const fill = makeElement("span", "category-fill");
+    fill.style.width = (amount / total * 100) + "%";
+    track.append(fill);
+    row.append(top, track);
+    container.append(row);
+  });
+  const footer = makeElement("p", "category-total-footer", "Total this month: " + money.format(total));
+  container.append(footer);
+}
+
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -161,6 +195,7 @@ function renderTransactions() {
 function refresh() {
   renderSummary();
   renderBudget();
+  renderCategoryBreakdown();
   renderTransactions();
 }
 
