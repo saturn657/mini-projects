@@ -57,13 +57,13 @@
         </section>
 
         <aside class="panel form-panel">
-          <div class="panel-heading"><div><p class="eyebrow">NEW ENTRY</p><h2>Add transaction</h2></div><span class="plus-mark">＋</span></div>
+          <div class="panel-heading"><div><p class="eyebrow">NEW ENTRY</p><h2 id="formHeading">Add transaction</h2></div><span class="plus-mark">＋</span></div>
           <form id="transactionForm">
             <fieldset class="type-switch"><legend>Transaction type</legend><label class="type-option selected" id="expenseOption"><input type="radio" name="type" value="expense" checked><span>−</span> Expense</label><label class="type-option" id="incomeOption"><input type="radio" name="type" value="income"><span>＋</span> Income</label></fieldset>
             <label class="field-label" for="titleInput">Description</label><input class="form-control" id="titleInput" name="title" maxlength="60" placeholder="e.g. Grocery shopping" required>
             <div class="field-row"><div><label class="field-label" for="amountInput">Amount (₹)</label><input class="form-control" id="amountInput" name="amount" type="number" min="0.01" max="100000000" step="0.01" placeholder="0.00" required></div><div><label class="field-label" for="dateInput">Date</label><input class="form-control" id="dateInput" name="date" type="date" required></div></div>
             <label class="field-label" for="categoryInput">Category</label><select class="form-control" id="categoryInput" name="category"><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Education</option><option>Entertainment</option><option>Salary</option><option>Other</option></select>
-            <button class="button button-accent submit-button" type="submit">Add transaction <span>↗</span></button>
+            <button class="button button-accent submit-button" id="submitButton" type="submit">Add transaction <span>↗</span></button><button class="button button-dark cancel-edit-button" id="cancelEditButton" type="button" hidden>Cancel editing</button>
             <p class="form-message" id="formMessage" role="status"></p>
           </form>
           <div class="form-note"><span>✦</span><p>Your entries are saved privately in this browser using local storage.</p></div>
