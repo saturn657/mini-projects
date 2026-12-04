@@ -17,6 +17,7 @@ const formMessage = document.getElementById("formMessage");
 let transactions = loadTransactions();
 const BUDGET_KEY = "pocketledger-monthly-budget-v1";
 let monthlyBudget = loadBudget();
+let editingId = null;
 
 function loadTransactions() {
   try {
@@ -180,12 +181,16 @@ function renderTransactions() {
       );
       main.append(details);
       const amount = makeElement("span", `transaction-amount ${item.type}`, `${item.type === "income" ? "+" : "−"}${money.format(item.amount)}`);
+      const edit = makeElement("button", "edit-button", "Edit");
+      edit.type = "button";
+      edit.setAttribute("aria-label", `Edit ${item.title}`);
+      edit.addEventListener("click", () => editTransaction(item.id));
       const remove = makeElement("button", "delete-button", "×");
       remove.type = "button";
       remove.setAttribute("aria-label", `Delete ${item.title}`);
       remove.title = "Delete transaction";
       remove.addEventListener("click", () => deleteTransaction(item.id));
-      row.append(main, amount, remove);
+      row.append(main, amount, edit, remove);
       list.append(row);
     });
   }
@@ -198,6 +203,38 @@ function refresh() {
   renderCategoryBreakdown();
   renderTransactions();
 }
+
+function editTransaction(id) {
+  const item = transactions.find(entry => entry.id === id);
+  if (!item) return;
+  editingId = id;
+  titleInput.value = item.title;
+  amountInput.value = item.amount;
+  dateInput.value = item.date;
+  form.querySelector(`input[name="type"][value="${item.type}"]`).checked = true;
+  updateTypeStyle();
+  categoryInput.value = item.category;
+  document.getElementById("formHeading").textContent = "Edit transaction";
+  document.getElementById("submitButton").innerHTML = 'Save changes <span>↗</span>';
+  document.getElementById("cancelEditButton").hidden = false;
+  formMessage.style.color = "#4d8b5c";
+  formMessage.textContent = "Update the details and save your changes.";
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+  titleInput.focus();
+}
+
+function cancelEdit() {
+  editingId = null;
+  form.reset();
+  dateInput.value = new Date().toISOString().slice(0, 10);
+  updateTypeStyle();
+  document.getElementById("formHeading").textContent = "Add transaction";
+  document.getElementById("submitButton").innerHTML = 'Add transaction <span>↗</span>';
+  document.getElementById("cancelEditButton").hidden = true;
+  formMessage.textContent = "";
+}
+
+document.getElementById("cancelEditButton").addEventListener("click", cancelEdit);
 
 function deleteTransaction(id) {
   const existing = transactions.find(item => item.id === id);
@@ -231,16 +268,33 @@ form.addEventListener("submit", event => {
     titleInput.focus();
     return;
   }
-  transactions.push(transaction);
-  if (!saveTransactions()) {
-    transactions.pop();
-    return;
+  if (editingId) {
+    const index = transactions.findIndex(item => item.id === editingId);
+    if (index === -1) return;
+    const previous = transactions[index];
+    transactions[index] = { ...previous, ...transaction, id: previous.id, createdAt: previous.createdAt };
+    if (!saveTransactions()) {
+      transactions[index] = previous;
+      return;
+    }
+    formMessage.style.color = "#4d8b5c";
+    formMessage.textContent = "Transaction updated successfully.";
+    editingId = null;
+    document.getElementById("formHeading").textContent = "Add transaction";
+    document.getElementById("submitButton").innerHTML = 'Add transaction <span>↗</span>';
+    document.getElementById("cancelEditButton").hidden = true;
+  } else {
+    transactions.push(transaction);
+    if (!saveTransactions()) {
+      transactions.pop();
+      return;
+    }
+    formMessage.style.color = "#4d8b5c";
+    formMessage.textContent = "Transaction added successfully.";
   }
   form.reset();
   dateInput.value = new Date().toISOString().slice(0, 10);
   updateTypeStyle();
-  formMessage.style.color = "#4d8b5c";
-  formMessage.textContent = "Transaction added successfully.";
   refresh();
   titleInput.focus();
 });
