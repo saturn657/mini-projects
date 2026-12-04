@@ -47,14 +47,14 @@ h2{margin-bottom:0;font-family:Manrope,sans-serif;font-size:18px;letter-spacing:
 .search-box input{width:100%;min-width:0;border:0;outline:0;color:var(--ink);font-size:11px}
 .toolbar select{max-width:125px;min-width:0;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:white;color:#687064;font-size:10px}
 .transaction-list{min-height:300px}
-.transaction-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid #f0f0ea}
+.transaction-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:9px;padding:14px 2px;border-bottom:1px solid #f0f0ea}
 .transaction-main{display:flex;align-items:center;gap:11px;min-width:0}
 .category-icon{width:36px;height:36px;display:grid;flex:none;place-items:center;border-radius:10px;background:#f1f3ec;font-size:16px}
 .transaction-title{overflow:hidden;margin:0 0 4px;color:#333a32;font-size:12px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
 .transaction-meta{margin:0;color:#9a9e95;font-size:10px}
 .transaction-amount{font-size:12px;font-weight:700;white-space:nowrap}
 .transaction-amount.income{color:#4d8b5c}.transaction-amount.expense{color:#b66c53}
-.delete-button{width:27px;height:27px;border:0;border-radius:6px;background:transparent;color:#a1a69d;font-size:16px}
+.edit-button{padding:6px 8px;border:0;border-radius:6px;background:#f1f4ee;color:#58745c;font-size:10px;font-weight:700}.edit-button:hover{background:#e5ecdf}.delete-button{width:27px;height:27px;border:0;border-radius:6px;background:transparent;color:#a1a69d;font-size:16px}
 .delete-button:hover{background:#f9eeeb;color:#b45f4e}
 .empty-state{display:grid;min-height:290px;place-content:center;text-align:center;color:#9a9e95}
 .empty-state span{margin-bottom:10px;font-size:27px}
@@ -100,3 +100,5 @@ button:focus-visible{outline:3px solid #a6bd8a;outline-offset:2px}
 .category-name{overflow:hidden;color:#667064;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.category-total{color:#333a32;font-size:11px;white-space:nowrap}
 .category-track{height:7px;overflow:hidden;border-radius:10px;background:#eef0e9}.category-fill{display:block;height:100%;border-radius:10px;background:#8fae78}
 .category-empty{margin:5px 0;color:#92988d;font-size:11px}.category-total-footer{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid #f0f0ea;color:#788073;font-size:10px}
+
+.cancel-edit-button{width:100%;margin-top:8px;background:#eef0e9;color:#596354}.cancel-edit-button:hover{background:#e3e8dc}.cancel-edit-button[hidden]{display:none}
