@@ -39,7 +39,20 @@
         <p class="budget-message" id="budgetMessage" role="status"></p>
       </section>
 
-      <section class="category-panel panel" aria-labelledby="categoryHeading">
+<section class="recurring-panel panel" aria-labelledby="recurringHeading">
+        <div class="panel-heading"><div><p class="eyebrow">REPEAT WITH EASE</p><h2 id="recurringHeading">Monthly entries</h2></div><span class="count-pill">MANUAL CONTROL</span></div>
+        <p class="recurring-intro">Save regular bills or income, then record each one once when it is due.</p>
+        <form id="recurringForm" class="recurring-form">
+          <div><label class="field-label" for="recurringTitle">Description</label><input class="form-control" id="recurringTitle" maxlength="60" placeholder="e.g. Monthly rent" required></div>
+          <div><label class="field-label" for="recurringAmount">Amount (₹)</label><input class="form-control" id="recurringAmount" type="number" min="0.01" max="100000000" step="0.01" placeholder="0.00" required></div>
+          <div><label class="field-label" for="recurringType">Type</label><select class="form-control" id="recurringType"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+          <div><label class="field-label" for="recurringCategory">Category</label><select class="form-control" id="recurringCategory"><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Education</option><option>Entertainment</option><option>Salary</option><option>Other</option></select></div>
+          <button class="button button-dark recurring-save" type="submit">Save monthly item</button>
+        </form>
+        <p class="recurring-message" id="recurringMessage" role="status"></p>
+        <div class="recurring-list" id="recurringList" aria-live="polite"></div>
+      </section>
+            <section class="category-panel panel" aria-labelledby="categoryHeading">
         <div class="panel-heading"><div><p class="eyebrow">SPENDING INSIGHTS</p><h2 id="categoryHeading">Where it goes</h2></div><span class="count-pill" id="categoryMonth"></span></div>
         <div id="categoryBreakdown" class="category-breakdown" aria-live="polite"></div>
       </section>
