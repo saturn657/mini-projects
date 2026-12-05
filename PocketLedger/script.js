@@ -18,6 +18,8 @@ let transactions = loadTransactions();
 const BUDGET_KEY = "pocketledger-monthly-budget-v1";
 let monthlyBudget = loadBudget();
 let editingId = null;
+const RECURRING_KEY = "pocketledger-recurring-v1";
+let recurringItems = loadRecurring();
 
 function loadTransactions() {
   try {
@@ -45,6 +47,120 @@ function saveTransactions() {
     return false;
   }
 }
+
+
+function loadRecurring() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECURRING_KEY) || "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(item => item && typeof item.id === "string" && typeof item.title === "string" && item.title.trim() && Number.isFinite(item.amount) && item.amount > 0 && ["income", "expense"].includes(item.type) && Object.hasOwn(categories, item.category) && (item.lastRecordedMonth === null || typeof item.lastRecordedMonth === "string"));
+  } catch { return []; }
+}
+
+function saveRecurring() {
+  try {
+    localStorage.setItem(RECURRING_KEY, JSON.stringify(recurringItems));
+    return true;
+  } catch {
+    document.getElementById("recurringMessage").textContent = "Could not save recurring items. Check browser storage.";
+    return false;
+  }
+}
+
+function currentMonth() {
+  const now = new Date();
+  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+}
+
+function localToday() {
+  const now = new Date();
+  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+}
+
+function renderRecurring() {
+  const container = document.getElementById("recurringList");
+  container.replaceChildren();
+  if (!recurringItems.length) {
+    container.append(makeElement("p", "recurring-empty", "Save regular bills or income here for quick monthly entry."));
+    return;
+  }
+  recurringItems.forEach(item => {
+    const row = makeElement("div", "recurring-row");
+    const details = makeElement("div", "recurring-details");
+    details.append(makeElement("strong", "recurring-title", item.title));
+    details.append(makeElement("span", "recurring-meta", item.category + " · " + (item.type === "income" ? "Income" : "Expense")));
+    const amount = makeElement("strong", "recurring-amount", money.format(item.amount));
+    const recorded = item.lastRecordedMonth === currentMonth();
+    const add = makeElement("button", "recurring-add", recorded ? "Added" : "Record this month");
+    add.type = "button";
+    add.disabled = recorded;
+    add.addEventListener("click", () => recordRecurring(item.id));
+    const remove = makeElement("button", "recurring-remove", "×");
+    remove.type = "button";
+    remove.setAttribute("aria-label", "Delete recurring item " + item.title);
+    remove.addEventListener("click", () => deleteRecurring(item.id));
+    row.append(details, amount, add, remove);
+    container.append(row);
+  });
+}
+
+function recordRecurring(id) {
+  const item = recurringItems.find(entry => entry.id === id);
+  if (!item || item.lastRecordedMonth === currentMonth()) return;
+  const transaction = {
+    id: globalThis.crypto?.randomUUID?.() || "entry-" + Date.now(),
+    title: item.title, amount: item.amount, type: item.type,
+    category: item.category, date: localToday(), createdAt: Date.now()
+  };
+  transactions.push(transaction);
+  if (!saveTransactions()) {
+    transactions.pop();
+    return;
+  }
+  item.lastRecordedMonth = currentMonth();
+  if (!saveRecurring()) {
+    item.lastRecordedMonth = null;
+    transactions.pop();
+    saveTransactions();
+    return;
+  }
+  document.getElementById("recurringMessage").textContent = item.title + " added to this month's transactions.";
+  renderRecurring();
+  refresh();
+}
+
+function deleteRecurring(id) {
+  const previous = recurringItems;
+  recurringItems = recurringItems.filter(item => item.id !== id);
+  if (!saveRecurring()) recurringItems = previous;
+  renderRecurring();
+}
+
+document.getElementById("recurringForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const title = document.getElementById("recurringTitle").value.trim();
+  const amount = Number(document.getElementById("recurringAmount").value);
+  const type = document.getElementById("recurringType").value;
+  const category = document.getElementById("recurringCategory").value;
+  const message = document.getElementById("recurringMessage");
+  if (!title || !Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
+    message.textContent = "Enter a description and a valid amount.";
+    return;
+  }
+  const item = {
+    id: globalThis.crypto?.randomUUID?.() || "repeat-" + Date.now(),
+    title, amount: Math.round(amount * 100) / 100, type, category,
+    lastRecordedMonth: null
+  };
+  recurringItems.push(item);
+  if (!saveRecurring()) {
+    recurringItems.pop();
+    return;
+  }
+  event.target.reset();
+  message.textContent = "Monthly item saved. Record it when it is due.";
+  renderRecurring();
+});
 
 function selectedType() {
   return form.querySelector('input[name="type"]:checked').value;
@@ -329,4 +445,5 @@ document.getElementById("exportButton").addEventListener("click", () => {
 document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }).toUpperCase();
 dateInput.value = new Date().toISOString().slice(0, 10);
 updateTypeStyle();
+renderRecurring();
 refresh();
