@@ -6,6 +6,7 @@ A responsive, browser-based personal finance tracker built with vanilla HTML, CS
 
 - Record income and expenses with a description, amount, category and date.
 - View your total balance, income and expenses at a glance.
+- Review any month’s income, expenses, net savings and top spending category, with an expense comparison against the previous month.
 - Set a monthly expense budget and track spending against the limit.
 - Save recurring income or expense templates and record each once per month when due.
 - Search transactions and filter by type or category.
