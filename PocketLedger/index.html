@@ -52,7 +52,18 @@
         <p class="recurring-message" id="recurringMessage" role="status"></p>
         <div class="recurring-list" id="recurringList" aria-live="polite"></div>
       </section>
-            <section class="category-panel panel" aria-labelledby="categoryHeading">
+            <section class="report-panel panel" aria-labelledby="reportHeading">
+        <div class="panel-heading"><div><p class="eyebrow">MONTHLY REVIEW</p><h2 id="reportHeading">Monthly report</h2></div><label class="report-month-label" for="reportMonth">Month <input id="reportMonth" type="month"></label></div>
+        <p class="report-month-name" id="reportHeadingMonth"></p>
+        <div class="report-stats">
+          <article><span>Income</span><strong id="reportIncome">₹0.00</strong></article>
+          <article><span>Expenses</span><strong id="reportExpenses">₹0.00</strong></article>
+          <article><span>Net savings</span><strong id="reportNet">₹0.00</strong></article>
+        </div>
+        <div class="report-insights"><p><strong>Expense trend</strong><span id="reportComparison">Choose a month to compare spending.</span></p><p><strong>Top expense category</strong><span id="reportTopCategory">No expenses recorded</span></p></div>
+      </section>
+
+      <section class="category-panel panel" aria-labelledby="categoryHeading">
         <div class="panel-heading"><div><p class="eyebrow">SPENDING INSIGHTS</p><h2 id="categoryHeading">Where it goes</h2></div><span class="count-pill" id="categoryMonth"></span></div>
         <div id="categoryBreakdown" class="category-breakdown" aria-live="polite"></div>
       </section>
