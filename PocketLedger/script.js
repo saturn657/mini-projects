@@ -257,6 +257,52 @@ function renderCategoryBreakdown() {
   container.append(footer);
 }
 
+function monthKeyFromOffset(offset) {
+  const now = new Date();
+  const date = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+}
+
+function renderMonthlyReport() {
+  const monthInput = document.getElementById("reportMonth");
+  const month = monthInput.value || monthKeyFromOffset(0);
+  const [year, monthNumber] = month.split("-").map(Number);
+  const previousDate = new Date(year, monthNumber - 2, 1);
+  const previousMonth = previousDate.getFullYear() + "-" + String(previousDate.getMonth() + 1).padStart(2, "0");
+  const selected = transactions.filter(item => item.date.slice(0, 7) === month);
+  const previous = transactions.filter(item => item.date.slice(0, 7) === previousMonth);
+  const total = (items, type) => items.filter(item => item.type === type).reduce((sum, item) => sum + item.amount, 0);
+  const income = total(selected, "income");
+  const expenses = total(selected, "expense");
+  const previousExpenses = total(previous, "expense");
+  const net = income - expenses;
+  const label = new Date(year, monthNumber - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  document.getElementById("reportHeadingMonth").textContent = label;
+  document.getElementById("reportIncome").textContent = money.format(income);
+  document.getElementById("reportExpenses").textContent = money.format(expenses);
+  document.getElementById("reportNet").textContent = money.format(net);
+  const comparison = document.getElementById("reportComparison");
+  if (!previous.length) {
+    comparison.textContent = "No entries recorded in the previous month to compare.";
+  } else if (previousExpenses === 0 && expenses === 0) {
+    comparison.textContent = "No expenses in either month.";
+  } else if (previousExpenses === 0) {
+    comparison.textContent = money.format(expenses) + " spent; previous month had no expenses.";
+  } else {
+    const change = ((expenses - previousExpenses) / previousExpenses) * 100;
+    const direction = change > 0 ? "higher" : change < 0 ? "lower" : "unchanged";
+    comparison.textContent = Math.abs(change).toFixed(1) + "% " + direction + " than " + previousDate.toLocaleDateString("en-IN", { month: "long" }) + " (" + money.format(previousExpenses) + ").";
+  }
+  const categoriesForMonth = selected.filter(item => item.type === "expense").reduce((groups, item) => {
+    groups[item.category] = (groups[item.category] || 0) + item.amount;
+    return groups;
+  }, {});
+  const top = Object.entries(categoriesForMonth).sort((a, b) => b[1] - a[1])[0];
+  document.getElementById("reportTopCategory").textContent = top ? categories[top[0]] + " " + top[0] + " · " + money.format(top[1]) : "No expenses recorded";
+}
+
+document.getElementById("reportMonth").addEventListener("change", renderMonthlyReport);
+
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -317,6 +363,7 @@ function refresh() {
   renderSummary();
   renderBudget();
   renderCategoryBreakdown();
+  renderMonthlyReport();
   renderTransactions();
 }
 
@@ -446,4 +493,5 @@ document.getElementById("todayLabel").textContent = new Date().toLocaleDateStrin
 dateInput.value = new Date().toISOString().slice(0, 10);
 updateTypeStyle();
 renderRecurring();
+document.getElementById("reportMonth").value = monthKeyFromOffset(0);
 refresh();
