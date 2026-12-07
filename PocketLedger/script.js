@@ -299,6 +299,94 @@ function renderMonthlyReport() {
   }, {});
   const top = Object.entries(categoriesForMonth).sort((a, b) => b[1] - a[1])[0];
   document.getElementById("reportTopCategory").textContent = top ? categories[top[0]] + " " + top[0] + " · " + money.format(top[1]) : "No expenses recorded";
+  renderMonthlyTrend(month);
+}
+
+function renderMonthlyTrend(selectedMonth) {
+  const report = document.querySelector(".report-panel");
+  let panel = document.getElementById("reportTrend");
+  if (!panel) {
+    panel = makeElement("section", "report-trend");
+    panel.id = "reportTrend";
+    panel.style.marginTop = "20px";
+    panel.style.paddingTop = "17px";
+    panel.style.borderTop = "1px solid #f0f0ea";
+    const heading = makeElement("strong", "", "Six-month cash flow");
+    heading.style.display = "block";
+    heading.style.marginBottom = "5px";
+    heading.style.color = "#596354";
+    heading.style.fontSize = "11px";
+    const note = makeElement("p", "", "Income and expenses across the selected month and the five months before it.");
+    note.style.margin = "0 0 14px";
+    note.style.color = "#92988d";
+    note.style.fontSize = "10px";
+    const legend = makeElement("div", "");
+    legend.style.display = "flex";
+    legend.style.gap = "14px";
+    legend.style.marginBottom = "12px";
+    [["Income", "#8fae78"], ["Expenses", "#c77a60"]].forEach(([label, color]) => {
+      const item = makeElement("span", "", "● " + label);
+      item.style.color = color;
+      item.style.fontSize = "10px";
+      legend.append(item);
+    });
+    const chart = makeElement("div", "");
+    chart.id = "reportTrendChart";
+    chart.style.display = "grid";
+    chart.style.gridTemplateColumns = "repeat(6, minmax(0, 1fr))";
+    chart.style.gap = "8px";
+    chart.style.alignItems = "end";
+    chart.style.minHeight = "145px";
+    panel.append(heading, note, legend, chart);
+    report.append(panel);
+  }
+  const [year, monthNumber] = selectedMonth.split("-").map(Number);
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(year, monthNumber - 6 + index, 1);
+    const key = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+    const items = transactions.filter(item => item.date.slice(0, 7) === key);
+    return {
+      label: date.toLocaleDateString("en-IN", { month: "short" }),
+      income: items.filter(item => item.type === "income").reduce((sum, item) => sum + item.amount, 0),
+      expenses: items.filter(item => item.type === "expense").reduce((sum, item) => sum + item.amount, 0)
+    };
+  });
+  const max = Math.max(1, ...months.flatMap(item => [item.income, item.expenses]));
+  const chart = document.getElementById("reportTrendChart");
+  chart.replaceChildren();
+  months.forEach(item => {
+    const column = makeElement("div", "");
+    column.style.display = "grid";
+    column.style.gridTemplateRows = "1fr auto";
+    column.style.gap = "7px";
+    column.style.minWidth = "0";
+    const bars = makeElement("div", "");
+    bars.style.height = "112px";
+    bars.style.display = "flex";
+    bars.style.alignItems = "end";
+    bars.style.justifyContent = "center";
+    bars.style.gap = "5px";
+    bars.style.borderBottom = "1px solid #e9e9e1";
+    [["income", "#8fae78"], ["expenses", "#c77a60"]].forEach(([type, color]) => {
+      const bar = makeElement("span", "");
+      const amount = item[type];
+      bar.style.display = "block";
+      bar.style.width = "min(30%, 18px)";
+      bar.style.height = amount ? Math.max(3, amount / max * 105) + "px" : "2px";
+      bar.style.borderRadius = "4px 4px 0 0";
+      bar.style.background = color;
+      bar.title = (type === "income" ? "Income: " : "Expenses: ") + money.format(amount);
+      bars.append(bar);
+    });
+    const label = makeElement("span", "", item.label);
+    label.style.display = "block";
+    label.style.color = "#858d80";
+    label.style.fontSize = "9px";
+    label.style.textAlign = "center";
+    column.setAttribute("aria-label", item.label + ": income " + money.format(item.income) + ", expenses " + money.format(item.expenses));
+    column.append(bars, label);
+    chart.append(column);
+  });
 }
 
 document.getElementById("reportMonth").addEventListener("change", renderMonthlyReport);
