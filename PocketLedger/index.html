@@ -22,7 +22,12 @@
     <main>
       <section class="welcome-row">
         <div><p class="eyebrow" id="todayLabel">YOUR MONEY, IN FOCUS</p><h1>Good things start with <span>clarity.</span></h1><p class="intro">A little overview of where your money goes — and where it comes from.</p></div>
-        <button class="button button-dark" id="exportButton" type="button"><span aria-hidden="true">↓</span> Export CSV</button>
+        <div class="data-actions">
+          <button class="button button-dark" id="importButton" type="button"><span aria-hidden="true">↑</span> Import CSV</button>
+          <button class="button button-dark" id="exportButton" type="button"><span aria-hidden="true">↓</span> Export CSV</button>
+          <input id="importFile" type="file" accept=".csv,text/csv" hidden>
+          <p class="import-message" id="importMessage" role="status" aria-live="polite"></p>
+        </div>
       </section>
 
       <section class="summary-grid" aria-label="Financial summary">

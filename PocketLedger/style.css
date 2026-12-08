@@ -122,3 +122,10 @@ button:focus-visible{outline:3px solid #a6bd8a;outline-offset:2px}
 .report-insights strong{color:#6e7869;font-size:10px}
 .report-insights span{color:#92988d;font-size:10px;line-height:1.5}
 @media(max-width:580px){.report-panel{padding:18px 14px}.report-stats{gap:6px}.report-stats article{padding:10px}.report-stats article strong{font-size:14px}.report-insights{grid-template-columns:1fr}}
+
+
+/* CSV import and export controls */
+.data-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.data-actions .button{min-height:40px}
+.import-message{flex-basis:100%;margin:0;color:#71806d;font-size:10px;text-align:right}
+@media(max-width:580px){.data-actions{justify-content:flex-start}.import-message{text-align:left}}

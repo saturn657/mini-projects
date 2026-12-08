@@ -555,6 +555,110 @@ form.addEventListener("submit", event => {
   control.addEventListener("change", renderTransactions);
 });
 
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [];
+  let value = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (quoted) {
+      if (char === '"' && text[index + 1] === '"') {
+        value += '"';
+        index++;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        value += char;
+      }
+    } else if (char === '"' && value.length === 0) {
+      quoted = true;
+    } else if (char === ",") {
+      row.push(value);
+      value = "";
+    } else if (char === "\n" || char === "\r") {
+      if (char === "\r" && text[index + 1] === "\n") index++;
+      row.push(value);
+      if (row.some(cell => cell.trim())) rows.push(row);
+      row = [];
+      value = "";
+    } else {
+      value += char;
+    }
+  }
+  if (quoted) throw new Error("The CSV file has an unfinished quoted field.");
+  row.push(value);
+  if (row.some(cell => cell.trim())) rows.push(row);
+  return rows;
+}
+
+document.getElementById("importButton").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+
+document.getElementById("importFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  const message = document.getElementById("importMessage");
+  message.textContent = "";
+  if (!file) return;
+  try {
+    const rows = parseCsvRows((await file.text()).replace(/^\uFEFF/, ""));
+    if (rows.length < 2) throw new Error("The CSV file has no transaction rows.");
+    const headers = rows[0].map(value => value.trim().toLowerCase());
+    const required = ["description", "type", "category", "date", "amount (inr)"];
+    const columns = required.map(name => headers.indexOf(name));
+    if (columns.some(index => index === -1)) {
+      throw new Error("Use a PocketLedger CSV with Description, Type, Category, Date and Amount (INR) columns.");
+    }
+    const imported = [];
+    let skipped = 0;
+    rows.slice(1).forEach(cells => {
+      const [title, type, category, date, rawAmount] = columns.map(index => (cells[index] || "").trim());
+      const amount = Number(rawAmount);
+      const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date + "T00:00:00"));
+      if (!title || title.length > 60 || !["income", "expense"].includes(type) ||
+          !Object.hasOwn(categories, category) || !validDate ||
+          !Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
+        skipped++;
+        return;
+      }
+      imported.push({
+        id: globalThis.crypto?.randomUUID?.() || "entry-" + Date.now() + "-" + Math.random().toString(16).slice(2),
+        title, type, category, date,
+        amount: Math.round(amount * 100) / 100,
+        createdAt: Date.now() + imported.length
+      });
+    });
+    const existing = new Set(transactions.map(item =>
+      [item.title, item.type, item.category, item.date, item.amount].join("|")
+    ));
+    const fresh = imported.filter(item => {
+      const key = [item.title, item.type, item.category, item.date, item.amount].join("|");
+      if (existing.has(key)) return false;
+      existing.add(key);
+      return true;
+    });
+    if (!fresh.length) {
+      message.textContent = "No new valid transactions found. Existing entries were left unchanged.";
+      return;
+    }
+    if (!window.confirm("Import " + fresh.length + " transaction(s)? Your existing entries will be kept.")) return;
+    const previous = transactions;
+    transactions = [...transactions, ...fresh];
+    if (!saveTransactions()) {
+      transactions = previous;
+      return;
+    }
+    refresh();
+    message.textContent = fresh.length + " transaction(s) imported." +
+      (skipped ? " " + skipped + " invalid row(s) skipped." : "");
+  } catch (error) {
+    message.textContent = error.message || "Could not read this CSV file.";
+  } finally {
+    event.target.value = "";
+  }
+});
+
 document.getElementById("exportButton").addEventListener("click", () => {
   if (!transactions.length) {
     formMessage.style.color = "#b45f4e";
