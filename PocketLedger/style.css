@@ -129,3 +129,13 @@ button:focus-visible{outline:3px solid #a6bd8a;outline-offset:2px}
 .data-actions .button{min-height:40px}
 .import-message{flex-basis:100%;margin:0;color:#71806d;font-size:10px;text-align:right}
 @media(max-width:580px){.data-actions{justify-content:flex-start}.import-message{text-align:left}}
+
+
+/* Transaction date range filters */
+.date-filters{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:-2px 0 12px;padding:9px 10px;border:1px solid #f0f0ea;border-radius:7px;background:#fafaf7}
+.date-filters label{display:flex;align-items:center;gap:6px;color:#858d80;font-size:10px}
+.date-filters input{height:30px;max-width:145px;padding:0 7px;border:1px solid var(--line);border-radius:6px;background:white;color:#596354;font:inherit}
+.date-filters input:focus{outline:0;border-color:#86a18e;box-shadow:0 0 0 3px #315e4912}
+.clear-date-filter{margin-left:auto;padding:7px 9px;border:0;border-radius:6px;background:#edf1e9;color:#58745c;font-size:10px;font-weight:700}
+.clear-date-filter:hover{background:#e3eadd}
+@media(max-width:580px){.date-filters{gap:7px}.date-filters label{flex:1;min-width:125px}.date-filters input{flex:1;min-width:0;width:0}.clear-date-filter{margin-left:0}}

@@ -402,10 +402,15 @@ function renderTransactions() {
   const query = searchInput.value.trim().toLowerCase();
   const type = typeFilter.value;
   const category = categoryFilter.value;
+  const dateFrom = document.getElementById("dateFromFilter").value;
+  const dateTo = document.getElementById("dateToFilter").value;
+  const invalidRange = dateFrom && dateTo && dateFrom > dateTo;
   const visible = transactions
     .filter(item => (type === "all" || item.type === type))
     .filter(item => (category === "all" || item.category === category))
     .filter(item => !query || item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query))
+    .filter(item => (!dateFrom || item.date >= dateFrom) && (!dateTo || item.date <= dateTo))
+    .filter(() => !invalidRange)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 
   list.replaceChildren();
@@ -414,7 +419,7 @@ function renderTransactions() {
     empty.append(
       makeElement("span", "", transactions.length ? "⌕" : "✦"),
       makeElement("strong", "", transactions.length ? "No matching transactions" : "Your ledger is looking fresh"),
-      makeElement("p", "", transactions.length ? "Try changing your search or filters." : "Add your first entry to see it appear here.")
+      makeElement("p", "", invalidRange ? "The start date must be on or before the end date." : transactions.length ? "Try changing your search or filters." : "Add your first entry to see it appear here.")
     );
     list.append(empty);
   } else {
@@ -444,7 +449,7 @@ function renderTransactions() {
       list.append(row);
     });
   }
-  document.getElementById("listFooter").textContent = visible.length ? `Showing ${visible.length} of ${transactions.length} transactions` : "";
+  document.getElementById("listFooter").textContent = invalidRange ? "Choose a valid date range to view transactions." : visible.length ? `Showing ${visible.length} of ${transactions.length} transactions` : "";
 }
 
 function refresh() {
@@ -550,9 +555,15 @@ form.addEventListener("submit", event => {
   titleInput.focus();
 });
 
-[searchInput, typeFilter, categoryFilter].forEach(control => {
+[searchInput, typeFilter, categoryFilter, document.getElementById("dateFromFilter"), document.getElementById("dateToFilter")].forEach(control => {
   control.addEventListener("input", renderTransactions);
   control.addEventListener("change", renderTransactions);
+});
+
+document.getElementById("clearDateFilter").addEventListener("click", () => {
+  document.getElementById("dateFromFilter").value = "";
+  document.getElementById("dateToFilter").value = "";
+  renderTransactions();
 });
 
 function parseCsvRows(text) {
