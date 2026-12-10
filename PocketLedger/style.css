@@ -139,3 +139,13 @@ button:focus-visible{outline:3px solid #a6bd8a;outline-offset:2px}
 .clear-date-filter{margin-left:auto;padding:7px 9px;border:0;border-radius:6px;background:#edf1e9;color:#58745c;font-size:10px;font-weight:700}
 .clear-date-filter:hover{background:#e3eadd}
 @media(max-width:580px){.date-filters{gap:7px}.date-filters label{flex:1;min-width:125px}.date-filters input{flex:1;min-width:0;width:0}.clear-date-filter{margin-left:0}}
+
+
+/* Recurring template editing */
+.recurring-edit{padding:7px 10px;border:0;border-radius:6px;background:#f1f4ee;color:#58745c;font-size:10px;font-weight:700}
+.recurring-edit:hover{background:#e5ecdf}
+.recurring-cancel{min-height:39px;padding:0 12px;background:#eef0e9;color:#596354;font-size:10px}
+.recurring-cancel:hover{background:#e3e8dc}
+.recurring-cancel[hidden]{display:none}
+@media(max-width:850px){.recurring-cancel{grid-column:1/-1}}
+@media(max-width:580px){.recurring-row{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.recurring-amount{grid-column:2/4;grid-row:1}.recurring-add{grid-column:1;grid-row:2}.recurring-edit{grid-column:2;grid-row:2}.recurring-remove{grid-column:3;grid-row:2}}

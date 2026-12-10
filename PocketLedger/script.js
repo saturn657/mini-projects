@@ -20,6 +20,7 @@ let monthlyBudget = loadBudget();
 let editingId = null;
 const RECURRING_KEY = "pocketledger-recurring-v1";
 let recurringItems = loadRecurring();
+let editingRecurringId = null;
 
 function loadTransactions() {
   try {
@@ -95,11 +96,15 @@ function renderRecurring() {
     add.type = "button";
     add.disabled = recorded;
     add.addEventListener("click", () => recordRecurring(item.id));
+    const edit = makeElement("button", "recurring-edit", "Edit");
+    edit.type = "button";
+    edit.setAttribute("aria-label", "Edit recurring item " + item.title);
+    edit.addEventListener("click", () => editRecurring(item.id));
     const remove = makeElement("button", "recurring-remove", "×");
     remove.type = "button";
     remove.setAttribute("aria-label", "Delete recurring item " + item.title);
     remove.addEventListener("click", () => deleteRecurring(item.id));
-    row.append(details, amount, add, remove);
+    row.append(details, amount, add, edit, remove);
     container.append(row);
   });
 }
@@ -129,12 +134,37 @@ function recordRecurring(id) {
   refresh();
 }
 
+function editRecurring(id) {
+  const item = recurringItems.find(entry => entry.id === id);
+  if (!item) return;
+  editingRecurringId = id;
+  document.getElementById("recurringTitle").value = item.title;
+  document.getElementById("recurringAmount").value = item.amount;
+  document.getElementById("recurringType").value = item.type;
+  document.getElementById("recurringCategory").value = item.category;
+  document.getElementById("recurringSubmit").textContent = "Save changes";
+  document.getElementById("cancelRecurringEdit").hidden = false;
+  document.getElementById("recurringMessage").textContent = "Update this monthly template. Its recording status will be kept.";
+  document.getElementById("recurringTitle").focus();
+}
+
+function cancelRecurringEdit() {
+  editingRecurringId = null;
+  document.getElementById("recurringForm").reset();
+  document.getElementById("recurringSubmit").textContent = "Save monthly item";
+  document.getElementById("cancelRecurringEdit").hidden = true;
+  document.getElementById("recurringMessage").textContent = "";
+}
+
 function deleteRecurring(id) {
   const previous = recurringItems;
   recurringItems = recurringItems.filter(item => item.id !== id);
   if (!saveRecurring()) recurringItems = previous;
+  if (editingRecurringId === id) cancelRecurringEdit();
   renderRecurring();
 }
+
+document.getElementById("cancelRecurringEdit").addEventListener("click", cancelRecurringEdit);
 
 document.getElementById("recurringForm").addEventListener("submit", event => {
   event.preventDefault();
@@ -147,18 +177,36 @@ document.getElementById("recurringForm").addEventListener("submit", event => {
     message.textContent = "Enter a description and a valid amount.";
     return;
   }
-  const item = {
-    id: globalThis.crypto?.randomUUID?.() || "repeat-" + Date.now(),
-    title, amount: Math.round(amount * 100) / 100, type, category,
-    lastRecordedMonth: null
-  };
-  recurringItems.push(item);
-  if (!saveRecurring()) {
-    recurringItems.pop();
-    return;
+  if (editingRecurringId) {
+    const index = recurringItems.findIndex(item => item.id === editingRecurringId);
+    if (index === -1) {
+      cancelRecurringEdit();
+      return;
+    }
+    const previous = recurringItems[index];
+    recurringItems[index] = {
+      ...previous, title, amount: Math.round(amount * 100) / 100, type, category
+    };
+    if (!saveRecurring()) {
+      recurringItems[index] = previous;
+      return;
+    }
+    cancelRecurringEdit();
+    message.textContent = "Monthly item updated. Its recording status was preserved.";
+  } else {
+    const item = {
+      id: globalThis.crypto?.randomUUID?.() || "repeat-" + Date.now(),
+      title, amount: Math.round(amount * 100) / 100, type, category,
+      lastRecordedMonth: null
+    };
+    recurringItems.push(item);
+    if (!saveRecurring()) {
+      recurringItems.pop();
+      return;
+    }
+    event.target.reset();
+    message.textContent = "Monthly item saved. Record it when it is due.";
   }
-  event.target.reset();
-  message.textContent = "Monthly item saved. Record it when it is due.";
   renderRecurring();
 });
 
