@@ -12,7 +12,8 @@ A responsive, browser-based personal finance tracker built with vanilla HTML, CS
 - Search transactions and filter by type, category or a custom date range.
 - Edit existing entries without losing their original creation order.
 - Delete an entry with a confirmation step.
-- Export your transaction history as a CSV file and import a backup later without replacing existing entries.
+- Export your full transaction history or only the currently filtered transactions as separate CSV files.
+- Import a backup later without replacing existing entries.
 - Skip invalid CSV rows and avoid importing duplicate transactions when restoring a backup.
 - Keep transactions, budget settings and recurring templates between visits with browser local storage.
 - Responsive layout for desktop and mobile screens.

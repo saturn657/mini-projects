@@ -149,3 +149,7 @@ button:focus-visible{outline:3px solid #a6bd8a;outline-offset:2px}
 .recurring-cancel[hidden]{display:none}
 @media(max-width:850px){.recurring-cancel{grid-column:1/-1}}
 @media(max-width:580px){.recurring-row{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.recurring-amount{grid-column:2/4;grid-row:1}.recurring-add{grid-column:1;grid-row:2}.recurring-edit{grid-column:2;grid-row:2}.recurring-remove{grid-column:3;grid-row:2}}
+
+
+/* Filtered ledger export */
+@media(max-width:850px){.data-actions .button{flex:1}}

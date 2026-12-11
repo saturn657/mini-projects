@@ -446,7 +446,7 @@ function makeElement(tag, className, text) {
   return element;
 }
 
-function renderTransactions() {
+function getFilteredTransactions() {
   const query = searchInput.value.trim().toLowerCase();
   const type = typeFilter.value;
   const category = categoryFilter.value;
@@ -460,6 +460,11 @@ function renderTransactions() {
     .filter(item => (!dateFrom || item.date >= dateFrom) && (!dateTo || item.date <= dateTo))
     .filter(() => !invalidRange)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+  return { visible, invalidRange };
+}
+
+function renderTransactions() {
+  const { visible, invalidRange } = getFilteredTransactions();
 
   list.replaceChildren();
   if (visible.length === 0) {
@@ -724,21 +729,40 @@ document.getElementById("exportButton").addEventListener("click", () => {
     formMessage.textContent = "Add a transaction before exporting your ledger.";
     return;
   }
+  downloadCsv(transactions, "pocketledger-transactions.csv");
+});
+
+document.getElementById("exportFilteredButton").addEventListener("click", () => {
+  const { visible, invalidRange } = getFilteredTransactions();
+  const message = document.getElementById("importMessage");
+  if (invalidRange) {
+    message.textContent = "Fix the date range before exporting filtered transactions.";
+    return;
+  }
+  if (!visible.length) {
+    message.textContent = "There are no matching transactions to export.";
+    return;
+  }
+  downloadCsv(visible, "pocketledger-filtered-transactions.csv");
+  message.textContent = visible.length + " filtered transactions exported.";
+});
+
+function downloadCsv(items, filename) {
   const rows = [
     ["Description", "Type", "Category", "Date", "Amount (INR)"],
-    ...transactions.map(item => [item.title, item.type, item.category, item.date, item.amount.toFixed(2)])
+    ...items.map(item => [item.title, item.type, item.category, item.date, item.amount.toFixed(2)])
   ];
   const csv = rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
   const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "pocketledger-transactions.csv";
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-});
+}
 
 document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }).toUpperCase();
 dateInput.value = new Date().toISOString().slice(0, 10);
