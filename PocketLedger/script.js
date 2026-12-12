@@ -450,6 +450,7 @@ function getFilteredTransactions() {
   const query = searchInput.value.trim().toLowerCase();
   const type = typeFilter.value;
   const category = categoryFilter.value;
+  const sortOrder = document.getElementById("sortOrder").value;
   const dateFrom = document.getElementById("dateFromFilter").value;
   const dateTo = document.getElementById("dateToFilter").value;
   const invalidRange = dateFrom && dateTo && dateFrom > dateTo;
@@ -459,7 +460,12 @@ function getFilteredTransactions() {
     .filter(item => !query || item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query))
     .filter(item => (!dateFrom || item.date >= dateFrom) && (!dateTo || item.date <= dateTo))
     .filter(() => !invalidRange)
-    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    .sort((a, b) => {
+      if (sortOrder === "oldest") return a.date.localeCompare(b.date) || a.createdAt - b.createdAt;
+      if (sortOrder === "highest") return b.amount - a.amount || b.date.localeCompare(a.date);
+      if (sortOrder === "lowest") return a.amount - b.amount || b.date.localeCompare(a.date);
+      return b.date.localeCompare(a.date) || b.createdAt - a.createdAt;
+    });
   return { visible, invalidRange };
 }
 
@@ -608,7 +614,7 @@ form.addEventListener("submit", event => {
   titleInput.focus();
 });
 
-[searchInput, typeFilter, categoryFilter, document.getElementById("dateFromFilter"), document.getElementById("dateToFilter")].forEach(control => {
+[searchInput, typeFilter, categoryFilter, document.getElementById("sortOrder"), document.getElementById("dateFromFilter"), document.getElementById("dateToFilter")].forEach(control => {
   control.addEventListener("input", renderTransactions);
   control.addEventListener("change", renderTransactions);
 });
