@@ -471,6 +471,12 @@ function getFilteredTransactions() {
 
 function renderTransactions() {
   const { visible, invalidRange } = getFilteredTransactions();
+  const income = visible.filter(item => item.type === "income").reduce((sum, item) => sum + item.amount, 0);
+  const expenses = visible.filter(item => item.type === "expense").reduce((sum, item) => sum + item.amount, 0);
+  document.getElementById("filteredIncome").textContent = money.format(income);
+  document.getElementById("filteredExpenses").textContent = money.format(expenses);
+  document.getElementById("filteredNet").textContent = money.format(income - expenses);
+  document.getElementById("filteredCount").textContent = String(visible.length);
 
   list.replaceChildren();
   if (visible.length === 0) {
@@ -485,9 +491,7 @@ function renderTransactions() {
     visible.forEach(item => {
       const row = makeElement("article", "transaction-row");
       const main = makeElement("div", "transaction-main");
-      main.append(
-        makeElement("span", "category-icon", categories[item.category]),
-      );
+      main.append(makeElement("span", "category-icon", categories[item.category]));
       const details = makeElement("div");
       details.append(
         makeElement("p", "transaction-title", item.title),
