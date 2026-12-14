@@ -439,6 +439,20 @@ function renderMonthlyTrend(selectedMonth) {
 
 document.getElementById("reportMonth").addEventListener("change", renderMonthlyReport);
 
+document.getElementById("exportMonthButton").addEventListener("click", () => {
+  const month = document.getElementById("reportMonth").value || monthKeyFromOffset(0);
+  const items = transactions.filter(item => item.date.slice(0, 7) === month);
+  const message = document.getElementById("reportExportMessage");
+  if (!items.length) {
+    message.textContent = "No transactions recorded for this month yet.";
+    return;
+  }
+  downloadCsv(items, "pocketledger-" + month + "-transactions.csv");
+  message.textContent = items.length + " transaction(s) from " +
+    new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1)
+      .toLocaleDateString("en-IN", { month: "long", year: "numeric" }) + " exported.";
+});
+
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;

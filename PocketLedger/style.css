@@ -163,3 +163,11 @@ button:focus-visible{outline:3px solid #a6bd8a;outline-offset:2px}
 .filtered-summary div:nth-child(2) strong{color:#b66c53}
 .filtered-summary div:nth-child(3) strong{color:var(--green)}
 @media(max-width:580px){.filtered-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.filtered-summary strong{font-size:11px}}
+
+
+/* Monthly report export action */
+.report-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.report-export-button{min-height:34px;padding:0 11px;border:1px solid #e7ece3;background:#f2f5ef;color:#4e6b52;font-size:10px}
+.report-export-button:hover{background:#e7eee2}
+.report-export-message{min-height:12px;margin:-5px 0 12px;color:#71806d;font-size:10px}
+@media(max-width:580px){.report-actions{justify-content:flex-start}.report-export-button{min-height:32px}}
