@@ -324,11 +324,14 @@ function renderMonthlyReport() {
   const expenses = total(selected, "expense");
   const previousExpenses = total(previous, "expense");
   const net = income - expenses;
+  const savingsRate = income > 0 ? (net / income) * 100 : null;
   const label = new Date(year, monthNumber - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   document.getElementById("reportHeadingMonth").textContent = label;
   document.getElementById("reportIncome").textContent = money.format(income);
   document.getElementById("reportExpenses").textContent = money.format(expenses);
   document.getElementById("reportNet").textContent = money.format(net);
+  document.getElementById("reportCount").textContent = String(selected.length);
+  document.getElementById("reportSavingsRate").textContent = savingsRate === null ? "—" : savingsRate.toFixed(1) + "%";
   const comparison = document.getElementById("reportComparison");
   if (!previous.length) {
     comparison.textContent = "No entries recorded in the previous month to compare.";
