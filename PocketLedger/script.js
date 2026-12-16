@@ -641,6 +641,10 @@ form.addEventListener("submit", event => {
 });
 
 document.getElementById("clearDateFilter").addEventListener("click", () => {
+  searchInput.value = "";
+  typeFilter.value = "all";
+  categoryFilter.value = "all";
+  document.getElementById("sortOrder").value = "newest";
   document.getElementById("dateFromFilter").value = "";
   document.getElementById("dateToFilter").value = "";
   renderTransactions();
