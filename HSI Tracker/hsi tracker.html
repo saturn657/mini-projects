@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSI · Semester 3 Score Tracker</title>
+<style>
+:root{--ink:#18243a;--muted:#738097;--line:#e5eaf2;--paper:#f5f7fb;--blue:#3859d6;--blue2:#edf1ff;--gold:#b7791f;--green:#16845b;--red:#c44b55}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#182a4b,#304e9c);color:white;padding:26px max(20px,calc((100% - 1180px)/2)) 24px}
+.topline{font-size:11px;letter-spacing:.13em;text-transform:uppercase;opacity:.8;font-weight:700}.headrow{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}h1{font-size:clamp(25px,4vw,37px);margin:7px 0 3px;letter-spacing:-.04em}.sub{color:#d5def7;margin:0}
+.scorebox{display:flex;align-items:baseline;gap:8px;background:#ffffff17;border:1px solid #ffffff35;border-radius:16px;padding:11px 16px;white-space:nowrap}#confirmedTotal{font-size:43px;font-weight:800;letter-spacing:-.06em;line-height:1}.outof{font-size:16px;color:#d5def7}.scorecaption{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#d5def7}
+main{max-width:1180px;margin:22px auto;padding:0 18px 55px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:700 13px inherit;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+.student{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:white;padding:15px;border:1px solid var(--line);border-radius:15px;margin-bottom:18px}
+.student label{display:block;font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.06em}.student input{width:100%;margin-top:5px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
+.category{background:white;border:1px solid var(--line);border-radius:16px;margin:15px 0;overflow:hidden;box-shadow:0 4px 18px #23385b08}
+.cathead{padding:14px 17px;background:#fff7e9;border-bottom:1px solid #f0e5d2;display:flex;align-items:center;justify-content:space-between;gap:12px}.cathead h2{font-size:15px;margin:0}.cathead small{color:var(--muted);font-weight:600}.cat-total{font-size:17px;font-weight:800;white-space:nowrap}
+.subsection{padding:12px 16px 5px;border-bottom:1px solid #e8edf5}.subhead{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#80551d;font-weight:800;font-size:13px;padding:2px 0 8px}.subhead small{color:var(--muted);font-weight:650;white-space:nowrap}
+.item{padding:12px 0 13px;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}.itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.code{font-size:10px;font-weight:850;color:var(--blue);letter-spacing:.06em}.name{font-weight:780;margin:1px 0 2px}.criteria{font-size:11px;color:var(--muted)}.itemmax{font-size:11px;color:var(--muted);white-space:nowrap;font-weight:700}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin-top:10px}
+.choice{position:relative;display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;background:#fff;min-height:48px;transition:.15s}
+.choice input{position:absolute;opacity:0;pointer-events:none}.choice .tick{width:18px;height:18px;flex:0 0 18px;border:1.5px solid #aeb9cb;border-radius:50%;display:grid;place-items:center;color:white;font-size:12px;margin-top:1px}
+.choice .choicebody{flex:1;font-size:11px;line-height:1.4}.choice strong{display:block;font-size:12px}.choice .pts{font-weight:850;color:var(--blue);white-space:nowrap}
+.choice.selected{border-color:var(--blue);background:var(--blue2);box-shadow:0 0 0 1px #3859d622}.choice.selected .tick{background:var(--blue);border-color:var(--blue)}.choice.selected .tick:after{content:"✓"}
+.choice.locked{opacity:.38;cursor:not-allowed;background:#f3f5f8}.choice.locked input{cursor:not-allowed}
+.detail{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.detail label{font-size:10px;color:var(--muted);font-weight:700}.detail input,.detail textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px inherit;margin-top:4px}.detail textarea{min-height:48px;resize:vertical}
+.proofline{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.proof{font-size:11px;color:var(--blue);cursor:pointer;border:1px dashed #bdc9f5;padding:6px 9px;border-radius:8px}.proof input{display:none}.proofcount{font-size:10px;color:var(--green);font-weight:700}
+.note{color:var(--muted);font-size:11px;margin:7px 0 10px}.footer-total{background:#182a4b;color:white;border-radius:17px;padding:19px 21px;display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:20px}.footer-total strong{font-size:30px}.footer-total small{color:#cbd5ed}.summary{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}.summary h3{margin:0 0 9px;font-size:14px}.sumrow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}.sumrow:last-child{border:0;font-weight:800}.help{font-size:11px;color:var(--muted);margin:8px 0 0}
+.proof-gallery{margin-top:20px}.proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.proof-card{border:1px solid #d8deea;border-radius:8px;padding:8px;break-inside:avoid}.proof-card img{width:100%;max-height:220px;object-fit:contain;display:block;margin-top:6px}.proof-card .pcode{font-weight:800;color:#304e9c}.proof-card p{font-size:10px;color:#667085;margin:3px 0}
+@media(max-width:760px){.student{grid-template-columns:1fr 1fr}.choices{grid-template-columns:1fr}.detail{grid-template-columns:1fr}.footer-total{align-items:flex-start;flex-direction:column}}
+@media print{
+ @page{size:A4;margin:12mm}body{background:white;font-size:10px}header{background:white!important;color:#17233a;padding:0 0 10px;border-bottom:2px solid #304e9c}.topline,.sub,.scorecaption,.outof{color:#63718a!important}.headrow{align-items:center}h1{font-size:22px}.scorebox{background:white;border:1px solid #ccd4e2;color:#17233a;padding:6px 10px}#confirmedTotal{font-size:28px}.toolbar,.no-print,.proof input{display:none!important}.student{grid-template-columns:repeat(4,1fr);padding:8px;margin-bottom:10px}.student input{border:0;border-bottom:1px solid #aaa;padding:3px}.category{box-shadow:none;border:1px solid #d7deea;margin:9px 0;break-inside:auto}.cathead{padding:7px 9px}.subsection{padding:7px 9px 3px;break-inside:avoid}.subhead{font-size:10px;padding-bottom:4px}.item{padding:6px 0}.choices{grid-template-columns:repeat(2,1fr);gap:4px;margin-top:5px}.choice{padding:5px 6px;min-height:0;break-inside:avoid}.choice .choicebody,.choice strong{font-size:9px}.choice .tick{width:14px;height:14px;flex-basis:14px}.choice.locked{display:none}.detail{grid-template-columns:1fr 1fr}.detail input,.detail textarea{border:0;border-bottom:1px solid #aaa;padding:3px}.footer-total{background:white!important;color:#17233a;border:1px solid #ccd4e2;padding:10px;margin-top:10px}.footer-total small{color:#63718a}.footer-total strong{font-size:22px}.summary{break-inside:avoid}.proof-gallery{break-before:page}.proof-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="topline">ABES Engineering College · Ghaziabad</div><div class="headrow"><div><h1>HSI Score Tracker</h1><p class="sub">Semester 3 · Skill Formation Phase · Student-claimed marks</p></div><div><div class="scorecaption">Automatically calculated student score</div><div class="scorebox"><span id="confirmedTotal">0</span><span class="outof">/ 100</span></div></div></div></header>
+<main>
+<div class="toolbar no-print"><div><strong>Build your assessment</strong><div class="help">Select exactly one achievement level for each criterion. The selected option gets a tick; other options in that criterion are disabled. Category and grand totals update automatically.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="resetBtn">Reset selections</button><button class="btn primary" id="pdfBtn">↓ Print / Save as PDF</button></div></div>
+<section class="student">
+<div><label>Student name</label><input id="studentName" type="text" placeholder="Full name"></div>
+<div><label>Roll number</label><input id="roll" type="text" placeholder="Roll number"></div>
+<div><label>Branch / Department</label><input id="branch" type="text" placeholder="CSE"></div>
+<div><label>Section</label><input id="section" type="text" placeholder="e.g. CSE 2"></div>
+<div><label>Semester</label><input id="semester" type="text" value="III"></div>
+<div><label>Academic year (CAY)</label><input id="academicYear" type="text" placeholder="2026–27"></div>
+<div><label>Mentor name</label><input id="mentor" type="text" placeholder="Mentor name"></div>
+</section>
+<div id="categories"></div>
+<section class="summary"><h3>Category-wise summary</h3><div id="summaryRows"></div></section>
+<div class="footer-total"><div><small>GRAND TOTAL · Student-claimed marks</small><div><strong id="bottomTotal">0</strong><small> / 100 marks</small></div></div><div><small>All selected points are added automatically.</small><br><small>Unselected criteria contribute 0 marks.</small></div></div>
+<section class="proof-gallery" id="proofGallery" style="display:none"><h2>Evidence attached to claimed criteria</h2><div class="proof-grid" id="proofGrid"></div></section>
+</main>
+<script>
+const categories=[
+{title:"CATEGORY I — ACADEMIC COMMITMENT INDEX (ACI)",max:10,subsections:[
+{title:"1.1 Academic Engagement & Attendance",max:5,items:[
+{code:"1.1",name:"Classroom Engagement Score (Attendance)",max:5,choices:[["Attendance ≥85%",5],["Attendance 75% to below 85%",3],["Attendance below 75%",0]]}]},
+{title:"1.2 Academic Performance & Concept Mastery",max:5,items:[
+{code:"1.2",name:"Concept Mastery Score (Mid-Sem ST Average)",max:5,choices:[["ST average ≥70%",5],["ST average 50% to below 70%",3],["ST average below 50%",0]]}]}
+]},
+{title:"CATEGORY II — TECHNICAL COMPETENCY MATRIX (TCM)",max:20,subsections:[
+{title:"2.1 Algorithmic Intelligence — LeetCode & CodeChef (5 Marks)",max:5,items:[
+{code:"2.1.1",name:"LeetCode — Problems (Easy + Medium Mix)",max:2.5,choices:[["120+ problems, including at least 30 Medium",2.5],["60–119 problems",1.5],["Below 60 problems",0]]},
+{code:"2.1.2",name:"CodeChef — Problems, Rating & Contests",max:2.5,choices:[["120+ problems and 5 contests",2.5],["60–119 problems and 2 contests",1.5],["Below 60 problems",0]]}]},
+{title:"2.2 Domain Expertise Certification — Choose ONE Domain (5 Marks)",max:5,exclusiveGroup:"domain",items:[
+{code:"2.2.1",name:"Data Science Excellence Track",max:5,choices:[["Kaggle contributor + 1 competition entry + beginner certificate",5],["Certificate only",3],["Course started (50% or more completed)",2],["Not selected / no progress",0]]},
+{code:"2.2.2",name:"Cloud Engineering Track",max:5,choices:[["AWS Cloud Practitioner certified",5],["In progress (50% or more modules completed)",3],["Started",2],["Not selected / no progress",0]]},
+{code:"2.2.3",name:"Network Infrastructure Track",max:5,choices:[["CCNA: Introduction to Networks module completed",5],["NetAcad enrolled + 50% or more completed",3],["Started",2],["Not selected / no progress",0]]},
+{code:"2.2.4",name:"Blockchain Innovation Track",max:5,choices:[["Blockchain basics certificate (Coursera / NPTEL) + 1 mini project",5],["Certificate only",3],["Started",2],["Not selected / no progress",0]]}]},
+{title:"2.3 Quantitative Reasoning & Communication (Mock AMCAT) (5 Marks)",max:5,items:[
+{code:"2.3.1",name:"Quantitative Reasoning Quotient (Logical)",max:2.5,choices:[["At or above 80th percentile",2.5],["60th to below 80th percentile",1.5],["Below 60th percentile",0]]},
+{code:"2.3.2",name:"Communication Proficiency Index (Verbal)",max:2.5,choices:[["At or above 80th percentile",2.5],["60th to below 80th percentile",1.5],["Below 60th percentile",0]]}]},
+{title:"2.4 Application Development Portfolio — 3 Projects + GitHub (5 Marks)",max:5,items:[
+{code:"2.4",name:"GitHub — Projects with Active Commits",max:5,choices:[["3 projects + 150 or more active commits",5],["2 projects + 80 or more active commits",3],["1 project",1],["No qualifying project yet",0]],details:true}]}]},
+{title:"CATEGORY III — INDUSTRY BENCHMARK EVALUATION (IBE)",max:10,subsections:[
+{title:"3.1 Standardised Aptitude Benchmark — Mock AMCAT (10 Marks)",max:10,items:[
+{code:"3.1",name:"Mock AMCAT Overall Score (officially conducted by T&P)",max:10,choices:[["At or above 80th percentile",10],["70th to below 80th percentile",7],["60th to below 70th percentile",4],["Below 60th percentile or absent",0]]}]}
+]},
+{title:"CATEGORY IV — EXPERIENTIAL LEARNING & LEADERSHIP PORTFOLIO (ELLP)",max:40,subsections:[
+{title:"4.1 Innovation & Entrepreneurship Impact (6 Marks)",max:6,items:[
+{code:"4.1",name:"Working Prototype / Incubation Application",max:6,choices:[["Prototype demo + INIF / incubation application",6],["Idea submitted to a competition",3],["Attended an ideation workshop",1],["No activity yet",0]]}]},
+{title:"4.2 Competitive Excellence — National Hackathon (8 Marks)",max:8,items:[
+{code:"4.2",name:"National / State Level Hackathon",max:8,choices:[["National winner",8],["National finalist",6],["External hackathon participant",4],["College-level winner",2],["Volunteer",1],["No participation",0]]}]},
+{title:"4.3 Cultural Intelligence — Cultural Events (4 Marks)",max:4,items:[
+{code:"4.3",name:"Cultural Event Participation",max:4,choices:[["Winner",4],["Participant",2],["Volunteer",1],["No participation",0]]}]},
+{title:"4.4 Athletic Participation — Sports Events (4 Marks)",max:4,items:[
+{code:"4.4",name:"Sports Event Participation",max:4,choices:[["Winner",4],["Participant",2],["Volunteer",1],["No participation",0]]}]},
+{title:"4.5 Organisational Leadership — Club Core Team (6 Marks)",max:6,items:[
+{code:"4.5",name:"College Club — Core Team / Active Functional Role",max:6,choices:[["Core committee member",6],["Active general member with contribution",3],["Enrolled but inactive",1],["Not enrolled",0]]}]},
+{title:"4.6 Industry Immersion — Summer School / Industry Program (12 Marks)",max:12,items:[
+{code:"4.6",name:"Summer School / Industry-Affiliated Online Program",max:12,choices:[["Amazon ML / IIT / Google Developer Program",12],["Coursera / edX industry program",8],["College-level FDP / workshop",4],["No qualifying program",0]]}]}
+]},
+{title:"CATEGORY V — PROFESSIONAL BRANDING & CAREER READINESS SCORE (PBCRS)",max:20,subsections:[
+{title:"5.1 Digital Professional Presence — LinkedIn (5 Marks)",max:5,items:[
+{code:"5.1",name:"LinkedIn — Hiration Score + Technical Posts",max:5,choices:[["Hiration score above 65 + 8–10 technical posts",5],["Hiration score above 65 + 4–7 technical posts",3],["Profile only, no posts",1],["No profile",0]]}]},
+{title:"5.2 Resume Competitiveness — ATS (2 Marks)",max:2,items:[
+{code:"5.2",name:"Resume — ATS Score",max:2,choices:[["ATS score ≥60",2],["Resume available, ATS not checked",1],["No resume",0]]}]},
+{title:"5.3 Workplace Exposure — Internship (5 Marks)",max:5,items:[
+{code:"5.3",name:"Mini / Project Internship",max:5,choices:[["Unpaid internship of at least 4 weeks with certificate",5],["Internship attempted / applied",2],["No internship activity",0]]}]},
+{title:"5.4 Societal Impact & Recognition (2 Marks)",max:2,items:[
+{code:"5.4",name:"NGO / NSS / Social Work",max:2,choices:[["Certificate from NGO / NSS, published poster or social project",2],["No documented activity",0]]}]},
+{title:"5.5 Online Reputation — Open Source / Tech Blog (3 Marks)",max:3,items:[
+{code:"5.5",name:"Open-source Contribution / Published Article",max:3,choices:[["GitHub open-source contribution merged OR article published",3],["Article / contribution drafted but not published or merged",1],["No contribution yet",0]]}]}
+]}
+];
+const state={};const $=id=>document.getElementById(id);let selectedDomain=null;
+function safeId(s){return s.replaceAll(".","-")}
+function render(){
+ const root=$("categories");
+ categories.forEach((cat,ci)=>{
+  const section=document.createElement("section");section.className="category";
+  section.innerHTML=`<div class="cathead"><div><h2>${cat.title}</h2><small>Maximum ${cat.max} marks</small></div><div class="cat-total"><span id="cat${ci}">0</span> / ${cat.max}</div></div>`;
+  cat.subsections.forEach((sub,si)=>{
+   const subel=document.createElement("div");subel.className="subsection";
+   subel.innerHTML=`<div class="subhead"><span>${sub.title}</span><small>Subtotal: <span id="sub${ci}-${si}">0</span> / ${sub.max}</small></div>`;
+   sub.items.forEach(item=>{
+    state[item.code]={score:0,choice:-1,proofs:[],max:item.max};
+    const el=document.createElement("div");el.className="item";el.id="row"+safeId(item.code);
+    el.innerHTML=`<div class="itemtop"><div><div class="code">${item.code}</div><div class="name">${item.name}</div><div class="criteria">Select one option only. Your selected points will be included in the totals below.</div>${item.code==="2.4"?`<div class="note">Note: At least 1 project should demonstrate both frontend and backend integration by Sem 3.</div>`:""}</div><div class="itemmax">Max ${item.max} marks</div></div><div class="choices" id="choices${safeId(item.code)}"></div>
+    <div class="proofline"><label class="proof">＋ Attach evidence<input type="file" accept="image/*,.pdf" multiple data-act="proof" data-code="${item.code}"></label><span class="proofcount" id="p${safeId(item.code)}"></span></div>`;
+    item.choices.forEach(([label,pts],idx)=>{
+     const choice=document.createElement("label");choice.className="choice";choice.dataset.code=item.code;choice.dataset.index=idx;
+     choice.innerHTML=`<input type="radio" name="choice-${safeId(item.code)}" value="${idx}"><span class="tick"></span><span class="choicebody"><strong>${label}</strong></span><span class="pts">${pts} pts</span>`;
+     choice.addEventListener("click",()=>selectChoice(item.code,idx,cat,sub));
+     el.querySelector(".choices").appendChild(choice);
+    });
+    subel.appendChild(el);
+   });
+   section.appendChild(subel);
+  });
+  root.appendChild(section);
+ });
+ renderSummary();update();
+}
+function selectChoice(code,idx,cat,sub){
+ const item=cat.subsections.flatMap(s=>s.items).find(x=>x.code===code);
+ if(item.code.startsWith("2.2.")){
+  if(selectedDomain && selectedDomain!==code){const old=state[selectedDomain];old.choice=-1;old.score=0;const oldRow=$("row"+safeId(selectedDomain));oldRow.querySelectorAll(".choice").forEach(c=>{c.classList.remove("selected","locked");c.querySelector("input").checked=false;c.querySelector("input").disabled=false;});}
+  selectedDomain=code;
+  categories[1].subsections.find(s=>s.title.startsWith("2.2")).items.forEach(domainItem=>{
+   if(domainItem.code===code)return;
+   const otherRow=$("row"+safeId(domainItem.code));
+   otherRow.querySelectorAll(".choice").forEach(c=>{c.classList.add("locked");c.querySelector("input").disabled=true;});
+  });
+ }
+ state[code].choice=idx;state[code].score=item.choices[idx][1];
+ const row=$("row"+safeId(code));
+ row.querySelectorAll(".choice").forEach((c,i)=>{const inp=c.querySelector("input");c.classList.toggle("selected",i===idx);c.classList.toggle("locked",i!==idx);inp.checked=i===idx;inp.disabled=i!==idx;});
+ update();
+}
+function renderSummary(){
+ $("summaryRows").innerHTML="";
+ categories.forEach((cat,ci)=>{const r=document.createElement("div");r.className="sumrow";r.innerHTML=`<span>${cat.title.replace(/^CATEGORY [IVX]+ — /,"")}</span><span><b id="sum${ci}">0</b> / ${cat.max}</span>`;$("summaryRows").appendChild(r);});
+ const grand=document.createElement("div");grand.className="sumrow";grand.innerHTML="<span>GRAND TOTAL</span><span><b id='sumGrand'>0</b> / 100</span>";$("summaryRows").appendChild(grand);
+}
+function fmt(n){return Number(n.toFixed(1)).toString()}
+function update(){
+ let grand=0;
+ categories.forEach((cat,ci)=>{let ctotal=0;cat.subsections.forEach((sub,si)=>{let st=0;sub.items.forEach(item=>st+=state[item.code].score);$("sub"+ci+"-"+si).textContent=fmt(st);ctotal+=st;});$("cat"+ci).textContent=fmt(ctotal);$("sum"+ci).textContent=fmt(ctotal);grand+=ctotal;});
+ $("confirmedTotal").textContent=fmt(grand);$("bottomTotal").textContent=fmt(grand);$("sumGrand").textContent=fmt(grand);
+}
+$("categories").addEventListener("change",e=>{
+ const code=e.target.dataset.code;if(!code)return;
+ if(e.target.dataset.act==="proof"){
+  [...e.target.files].forEach(file=>{const reader=new FileReader();reader.onload=()=>{state[code].proofs.push({name:file.name,type:file.type,data:reader.result});$("p"+safeId(code)).textContent=state[code].proofs.length+" attached";};reader.readAsDataURL(file);});
+ }
+});
+$("resetBtn").onclick=()=>{if(!confirm("Reset all selections, project details and attached evidence?"))return;Object.keys(state).forEach(code=>{state[code].score=0;state[code].choice=-1;state[code].proofs=[];const row=$("row"+safeId(code));row.querySelectorAll(".choice").forEach(c=>{c.classList.remove("selected","locked");const i=c.querySelector("input");i.checked=false;i.disabled=false;});$("p"+safeId(code)).textContent="";});selectedDomain=null;update();};
+$("pdfBtn").onclick=()=>{
+ const cards=[];categories.forEach(cat=>cat.subsections.forEach(sub=>sub.items.forEach(item=>state[item.code].proofs.forEach((p,i)=>cards.push({code:item.code,name:item.name,p,i})))));
+ $("proofGrid").innerHTML="";
+ if(cards.length){$("proofGallery").style.display="block";cards.forEach(({code,name,p,i})=>{const card=document.createElement("div");card.className="proof-card";const preview=p.type.startsWith("image/")?`<img src="${p.data}" alt="Evidence for ${code}">`:`<p>PDF attachment: ${p.name} (browser print may not embed PDF pages).</p>`;card.innerHTML=`<div class="pcode">${code} · ${name}</div><p>Evidence ${i+1}: ${p.name}</p>${preview}`;$("proofGrid").appendChild(card);});}else $("proofGallery").style.display="none";
+ const old=document.title;document.title="HSI-Sem3-"+(($("studentName").value||"Student").replace(/[^a-z0-9]+/gi,"-"));window.print();document.title=old;
+};
+render();
+</script>
+</body>
+</html>
