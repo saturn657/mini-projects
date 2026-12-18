@@ -575,8 +575,12 @@ document.getElementById("cancelEditButton").addEventListener("click", cancelEdit
 function deleteTransaction(id) {
   const existing = transactions.find(item => item.id === id);
   if (!existing || !window.confirm(`Delete "${existing.title}" from your ledger?`)) return;
+  const previousTransactions = transactions;
   transactions = transactions.filter(item => item.id !== id);
-  saveTransactions();
+  if (!saveTransactions()) {
+    transactions = previousTransactions;
+    return;
+  }
   refresh();
 }
 
