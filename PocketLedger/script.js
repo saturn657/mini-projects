@@ -234,7 +234,7 @@ function loadBudget() {
 }
 
 function renderBudget() {
-  const month = new Date().toISOString().slice(0, 7);
+  const month = currentMonth();
   const spent = transactions.filter(item => item.type === "expense" && item.date.slice(0, 7) === month).reduce((sum, item) => sum + item.amount, 0);
   const used = monthlyBudget ? Math.min((spent / monthlyBudget) * 100, 100) : 0;
   const remaining = monthlyBudget - spent;
@@ -272,7 +272,7 @@ function renderSummary() {
 }
 
 function renderCategoryBreakdown() {
-  const month = new Date().toISOString().slice(0, 7);
+  const month = currentMonth();
   const monthLabel = new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   const totals = transactions
     .filter(item => item.type === "expense" && item.date.slice(0, 7) === month)
@@ -562,7 +562,7 @@ function editTransaction(id) {
 function cancelEdit() {
   editingId = null;
   form.reset();
-  dateInput.value = new Date().toISOString().slice(0, 10);
+  dateInput.value = localToday();
   updateTypeStyle();
   document.getElementById("formHeading").textContent = "Add transaction";
   document.getElementById("submitButton").innerHTML = 'Add transaction <span>↗</span>';
@@ -633,7 +633,7 @@ form.addEventListener("submit", event => {
     formMessage.textContent = "Transaction added successfully.";
   }
   form.reset();
-  dateInput.value = new Date().toISOString().slice(0, 10);
+  dateInput.value = localToday();
   updateTypeStyle();
   refresh();
   titleInput.focus();
@@ -800,7 +800,7 @@ function downloadCsv(items, filename) {
 }
 
 document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }).toUpperCase();
-dateInput.value = new Date().toISOString().slice(0, 10);
+dateInput.value = localToday();
 updateTypeStyle();
 renderRecurring();
 document.getElementById("reportMonth").value = monthKeyFromOffset(0);
